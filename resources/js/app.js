@@ -3,7 +3,13 @@ import.meta.glob([
     '../fonts/**',
 ]);
 
+import * as bootstrap from 'bootstrap'
+window.bootstrap = bootstrap
 
-import 'bootstrap';
 import 'admin-lte'
 import './overlayscrollbars.js';
+
+import Alpine from 'alpinejs'
+
+window.Alpine = Alpine
+Alpine.start()
