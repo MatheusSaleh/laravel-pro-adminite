@@ -16,5 +16,6 @@ Route::middleware(['auth'])->group(function() {
     Route::put('/users/{id}', [UserController::class, 'update'])->name('users.update');
     Route::put('/users/{user}/profile', [UserController::class, 'updateProfile'])->name('users.updateProfile');
     Route::put('/users/{user}/interests', [UserController::class, 'updateInterests'])->name('users.updateInterests');
+    Route::put('/users/{user}/roles', [UserController::class, 'updateRoles'])->name('users.updateRoles');
 
 });

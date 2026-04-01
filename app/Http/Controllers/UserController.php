@@ -4,26 +4,37 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
-use App\Models\{User, UserProfile};
+use App\Models\{Role, User, UserProfile};
+use Illuminate\Support\Facades\Gate;
 
 class UserController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $users = User::all();
+        $users = User::query();
+        $users->when($request->keyword, function($query, $keyword) {
+            $query->where(function($q) use ($keyword) {
+                $q->where('name', 'like', '%' . $keyword . '%')
+                  ->orWhere('email', 'like', '%' . $keyword . '%');
+            });
+        });
+        $users = $users->paginate();
         return view('users.index', compact('users'));
     }
 
     public function edit($id)
     {
+        Gate::authorize('update', User::class);
         $user = User::findOrFail($id);
         $profile = $user->profile;
         $interests = $user->interests;
-        return view('users.edit', compact('user', 'profile', 'interests'));
+        $roles = Role::all();
+        return view('users.edit', compact('user', 'profile', 'interests', 'roles'));
     }
 
     public function destroy($id)
     {
+        Gate::authorize('destroy', User::class);
         $user = User::findOrFail($id);
         $user->delete();
         return redirect()->route('users.index');
@@ -104,5 +115,16 @@ class UserController extends Controller
         }
 
         return back()->with('success', 'Interests updated successfully.');
+    }
+
+    public function updateRoles(User $user, Request $request)
+    {
+        $input = $request->validate([
+            'roles' => 'required|array'
+        ]);
+
+        $user->roles()->sync($input['roles']);
+
+        return back()->with('success', 'Roles updated successfully.');
     }
 }

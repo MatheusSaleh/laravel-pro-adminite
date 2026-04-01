@@ -12,6 +12,19 @@
 
     <h3>Lista de Usuários</h3>
 
+    @can('destroy', App\Models\User::class)
+        <p class="text-muted">
+            Você tem permissão para apagar usuários.
+        </p>
+    @endcan
+
+    <form action="{{ route('users.index') }}" method="GET" style="width: 300px">
+        <div class="input-group input-group-sm">
+            <input type="text" name="keyword" placeholder="Search..." value="{{ request('keyword') }}" class="form-control" />
+            <button type="submit" class="btn btn-primary">Search</button>
+        </div>
+    </form>
+
     <table class="table">
         <thead>
             <tr>
@@ -45,6 +58,8 @@
             @endforeach
         </tbody>
     </table>
+
+    {{ $users->links() }}
 
     <!-- FORM GLOBAL -->
     <form x-ref="deleteForm" method="POST">
@@ -83,7 +98,6 @@
 
 </div>
 
-<!-- SCRIPT ALPINE -->
 <script>
 function deleteUserModal() {
     return {
